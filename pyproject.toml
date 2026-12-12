@@ -15,6 +15,9 @@ dev = ["pytest>=7"]
 [tool.setuptools.packages.find]
 include = ["gitcontext*"]
 
+[tool.setuptools.package-data]
+"gitcontext.pipeline.persistence" = ["schema.sql"]
+
 [tool.pytest.ini_options]
 testpaths = ["tests"]
 pythonpath = ["."]
