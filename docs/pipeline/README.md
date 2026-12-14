@@ -10,18 +10,21 @@ pipelines. No GitHub, AI, parsing or frontend functionality lives here.
 |-------|-------|--------|
 | 1 | Models and state machine (`StateManager`, retry validation, `StageAttempt`) | Complete and approved. Frozen. 197 tests |
 | 2 | SQLite persistence (database, schema, repository, serialization, versioning, idempotency) | Implemented. 169 tests. 366 in total |
-| 3 | Artifact storage (bytes) | Not started |
+| 3 | Artifact storage (bytes, filesystem backend, manager, compensation) | Complete. 88 tests. 454 in total |
 | later | Stage interface, registry, orchestrator, retry scheduling, crash recovery, structured logging, future pipeline definitions | Not started |
 
-What exists: immutable models, a validated state machine, and a durable SQLite store for
-executions, stages, attempts, artifact metadata and events. What does not exist: anything that
-runs a pipeline. Nothing orchestrates stages or retries yet.
+What exists: immutable models, a validated state machine, a durable SQLite store for
+executions, stages, attempts, artifact metadata and events, and a local filesystem artifact
+store with an `ArtifactManager` coordinating byte storage with metadata persistence.
+What does not exist: anything that runs a pipeline. Nothing orchestrates stages or retries yet.
 
 ## Documents
 
 - `state-machine.md`: states, transitions, guards, retry validation, `StageExecution` vs `StageAttempt`
 - `persistence.md`: database architecture, schema, repository interface, transactions,
   idempotency, schema versioning, configuration, usage, limitations
+- `artifact-storage.md`: ArtifactStore abstraction, LocalFileSystemArtifactStore, ArtifactManager,
+  integrity verification, persistence reconciliation, exception safety, limitations
 
 ## Project structure
 
@@ -34,13 +37,14 @@ GitContext/
       core/           definitions.py, errors.py
       state/          states.py, transitions.py, state_manager.py
       execution/      models.py (PipelineExecution, StageExecution, StageAttempt, ErrorInfo)
-      artifacts/      models.py (ArtifactMetadata)
+      artifacts/      models.py (ArtifactMetadata), errors.py, store.py, filesystem.py, manager.py
       persistence/    database.py, schema.sql, repository.py, sqlite_repository.py,
                       serialization.py, errors.py
       observability/  models.py (ExecutionEvent)
       definitions/    (empty, future pipeline definitions)
-  tests/pipeline/     conftest.py, test_models.py, test_state_machine.py, test_persistence.py
-  docs/pipeline/      README.md, state-machine.md, persistence.md
+  tests/pipeline/     conftest.py, test_models.py, test_state_machine.py, test_persistence.py,
+                      test_artifact_store.py, test_artifact_filesystem.py, test_artifact_manager.py
+  docs/pipeline/      README.md, state-machine.md, persistence.md, artifact-storage.md
   README.md
   pyproject.toml
   .gitignore

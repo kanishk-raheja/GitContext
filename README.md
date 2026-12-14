@@ -15,9 +15,12 @@ The Pipeline Core provides:
   and retry rules.
 - SQLite persistence for executions, stages, attempts, artifact metadata, and events.
 - Definition snapshots and request idempotency in the persistence layer.
+- Local filesystem artifact storage with atomic writes, checksum verification, and
+  `ArtifactManager` coordinating byte storage with metadata persistence.
 
 The core can create, validate, and persist execution records, but it does not execute
-stages or run pipelines. Artifact metadata is supported; artifact bytes are not stored.
+stages or run pipelines. Artifact bytes are stored on the local filesystem with integrity
+verification and safe compensation for metadata persistence failures.
 There are no third-party runtime dependencies.
 
 ## Requirements
@@ -87,18 +90,20 @@ gitcontext/
     core/           pipeline and stage definitions, core errors
     state/          states, allowed transitions, StateManager
     execution/      pipeline, stage, attempt, and error models
-    artifacts/      artifact metadata model
+    artifacts/      artifact metadata, errors, store abstraction,
+                    filesystem backend, manager
     observability/  execution event model
     persistence/    repository interface, SQLite implementation, schema,
                     database handling, serialization, persistence errors
     definitions/    definitions package for future pipeline registrations
 tests/
-  pipeline/         model, state-machine, and persistence tests
+  pipeline/         model, state-machine, persistence, and artifact storage tests
 docs/
   pipeline/
     README.md       Pipeline Core overview and design notes
     state-machine.md
     persistence.md
+    artifact-storage.md
 pyproject.toml      package metadata and pytest configuration
 ```
 
@@ -107,3 +112,4 @@ pyproject.toml      package metadata and pytest configuration
 - [Pipeline Core overview](docs/pipeline/README.md)
 - [State machine and retry rules](docs/pipeline/state-machine.md)
 - [SQLite persistence](docs/pipeline/persistence.md)
+- [Artifact storage](docs/pipeline/artifact-storage.md)
